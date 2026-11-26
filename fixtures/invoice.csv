@@ -1,0 +1,6 @@
+line,day,workload,cents
+inv-1,2026-10-02,search,12000
+inv-1,2026-10-02,search,12000
+inv-2,2026-10-31,gpu,10001
+inv-3,2026-10-20,untagged,700
+credit-1,2026-11-02,search,-900

@@ -1,0 +1,11 @@
+# Meterbook
+Trace October's synthetic $218.01 invoice to four invoice lines. The export includes a duplicate, a late credit, an untagged charge and a shared reservation.
+
+## Run
+With Python 3.12+ and Node 22, run `pip install -r requirements.txt`, `python meterbook.py`, `npm install`, then `npm run dev`. Switch the GPU allocation rule and inspect the per-line differences. Run `python -m unittest` to verify reconciliation.
+
+## Decision record
+Store integer cents. Floor each team's weighted share, then distribute the remaining cents by descending fractional remainder and team name. Replaying against the same rule ID refuses to overwrite a different result. Use a fresh output directory for another invoice snapshot.
+
+## Benchmark
+`python meterbook.py --benchmark` generates one million synthetic lines, writes Parquet and reads the row count and amount. The timer includes generation, encoding and aggregation. This measures the import path only.
