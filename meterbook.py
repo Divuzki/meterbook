@@ -7,6 +7,8 @@ import time
 from pathlib import Path
 
 import duckdb
+import tempfile
+from ingest import ingest,snapshot
 
 ROOT = Path(__file__).resolve().parent
 
@@ -15,11 +17,11 @@ def replay(version, out):
     out.mkdir(parents=True, exist_ok=True)
     db = duckdb.connect()
     for name, key in [('invoice', 'line'), ('usage', 'event')]:
-        rows = db.read_csv(str(ROOT / 'fixtures' / f'{name}.csv')).distinct()
-        rows.create(name)
-        if db.sql(f'select {key} from {name} group by 1 having count(*) > 1').fetchall():
-            raise ValueError(f'Conflicting source identifier in {name}')
-        rows.write_parquet(str(out / f'{name}.parquet'))
+        batches=out/'partitions'/name
+        sources=['invoice','credit'] if name=='invoice' else ['usage']
+        for source in sources:
+            ingest(db,ROOT/'fixtures'/f'{source}.csv',batches)
+        snapshot(db,name,key,batches)
     db.sql((ROOT / 'rules' / f'{version}.sql').read_text()).create('weights')
     # Largest remainder allocation, with team name as a deterministic tie breaker.
     report = db.sql("""
@@ -49,10 +51,17 @@ def replay(version, out):
 
 def benchmark():
     db = duckdb.connect()
-    start = time.perf_counter()
-    db.sql("select i as line, i%137 as cents from range(1000000) t(i)").write_parquet('benchmark.parquet')
-    count, cents = db.read_parquet('benchmark.parquet').aggregate('count(*),sum(cents)').fetchone()
-    print(json.dumps(dict(rows=count, cents=cents, seconds=time.perf_counter()-start,
+    with tempfile.TemporaryDirectory() as tmp:
+        root=Path(tmp)
+        source=root/'million.csv'
+        db.sql("select i as line, i%137 as cents from range(1000000) t(i)").write_csv(str(source),header=True)
+        start=time.perf_counter()
+        ingest(db,source,root/'parts')
+        snapshot(db,'invoice','line',root/'parts')
+        count,cents=db.sql('select count(*),sum(cents) from invoice').fetchone()
+        elapsed=time.perf_counter()-start
+    db.close()
+    print(json.dumps(dict(rows=count,cents=cents,seconds=elapsed,
         processor=platform.processor(), platform=platform.platform(), duckdb=duckdb.__version__,
         commit=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()), indent=2))
 

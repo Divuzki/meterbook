@@ -8,4 +8,6 @@ With Python 3.12+ and Node 22, run `pip install -r requirements.txt`, `python me
 Store integer cents. Floor each team's weighted share, then distribute the remaining cents by descending fractional remainder and team name. Replaying against the same rule ID refuses to overwrite a different result. Use a fresh output directory for another invoice snapshot.
 
 ## Benchmark
-`python meterbook.py --benchmark` generates one million synthetic lines, writes Parquet and reads the row count and amount. The timer includes generation, encoding and aggregation. This measures the import path only.
+`python meterbook.py --benchmark` generates one million synthetic lines, writes Parquet and reads the row count and amount. The timer starts after CSV generation and includes hashing, CSV import, Parquet encoding, deduplication, identifier validation and aggregation. This measures the import path only.
+
+Incremental imports are keyed by the source file hash. The initial invoice and the subsequent credit arrive as separate immutable partitions. Repeating a batch skips conversion. Overlapping batches deduplicate exact rows and reject inconsistent identifiers.

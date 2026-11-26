@@ -1,4 +1,4 @@
-event,team,units
-evt-1,Search,30
-evt-2,Vision,70
-evt-2,Vision,70
+event,team,model,units
+evt-1,Search,embedding-small,30
+evt-2,Vision,vision-base,70
+evt-2,Vision,vision-base,70
