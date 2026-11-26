@@ -1,0 +1,9 @@
+{
+  "rows": 1000000,
+  "cents": 67998150,
+  "seconds": 0.1707691000046907,
+  "processor": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "duckdb": "1.4.3",
+  "commit": "57e41f53b7926064429f77c6dd3ff7f83cf2fd41"
+}

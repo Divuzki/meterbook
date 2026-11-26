@@ -1,0 +1,37 @@
+[
+  {
+    "line": "credit-1",
+    "workload": "search",
+    "team": "Search",
+    "allocation": -900,
+    "rule": "v2"
+  },
+  {
+    "line": "inv-1",
+    "workload": "search",
+    "team": "Search",
+    "allocation": 12000,
+    "rule": "v2"
+  },
+  {
+    "line": "inv-2",
+    "workload": "gpu",
+    "team": "Search",
+    "allocation": 3000,
+    "rule": "v2"
+  },
+  {
+    "line": "inv-2",
+    "workload": "gpu",
+    "team": "Vision",
+    "allocation": 7001,
+    "rule": "v2"
+  },
+  {
+    "line": "inv-3",
+    "workload": "untagged",
+    "team": "Unallocated",
+    "allocation": 700,
+    "rule": "v2"
+  }
+]
